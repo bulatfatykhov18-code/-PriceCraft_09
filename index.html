@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050508">
+    <title>PriceCraft — Генератор смет для дизайнеров</title>
+    <style>
+        :root {
+            --bg-mesh: linear-gradient(135deg, #ffffff 0%, #f4f4f6 100%);
+            --surface: rgba(255, 255, 255, 0.72);
+            --surface-elevated: #ffffff;
+            --surface-hover: rgba(0, 0, 0, 0.04);
+            --text-main: #18181b;
+            --text-muted: #52525b;
+            --accent: #18181b;
+            --accent-hover: #27272a;
+            --accent-text: #ffffff;
+            --border: rgba(0, 0, 0, 0.10);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-mesh);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        input,
+        textarea,
+        select,
+        option {
+            background-color: var(--surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        option {
+            background-color: var(--surface-elevated);
+            color: var(--text-main);
+        }
+
+        ::placeholder {
+            color: var(--text-muted);
+            opacity: 0.8;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--surface);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border-bottom: 1px solid var(--border);
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: grid;
+            place-items: center;
+            font-size: 0.9rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 13px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, background 0.2s;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: transparent;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface-hover);
+        }
+
+        .btn-lg {
+            padding: 16px 28px;
+            font-size: 1.05rem;
+            border-radius: var(--radius);
+            font-weight: 700;
+        }
+
+        .btn-xl {
+            padding: 20px 36px;
+            font-size: 1.15rem;
+            border-radius: 20px;
+            font-weight: 800;
+        }
+
+        .btn-danger {
+            color: #ef4444;
+            border-color: color-mix(in srgb, #ef4444 35%, transparent);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-list {
+            background: var(--surface-elevated);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+            font-weight: 700;
+        }
+
+        /* Hero */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12vh 20px 8vh;
+            gap: 18px;
+            min-height: 60dvh;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            max-width: 700px;
+        }
+
+        .hero p {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: var(--text-muted);
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        .hero .btn-xl {
+            margin-top: 12px;
+            background: var(--accent);
+            color: var(--accent-text);
+            box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 35%, transparent);
+        }
+
+        .hero .btn-xl:hover {
+            box-shadow: 0 12px 40px color-mix(in srgb, var(--accent) 45%, transparent);
+        }
+
+        /* Modal Overlay — тёмный фон с размытием */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            padding-top: max(16px, var(--safe-top));
+            padding-bottom: max(16px, var(--safe-bottom));
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Modal Card — плотная непрозрачная рамка */
+        .modal-card {
+            background: var(--surface-elevated);
+            color: var(--text-main);
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            width: 100%;
+            max-width: 720px;
+            max-height: 88dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.96) translateY(12px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin: auto;
+            position: relative;
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-card.modal-sm {
+            max-width: 520px;
+        }
+
+        .modal-card.modal-lg {
+            max-width: 920px;
+        }
+
+        /* Modal Header — закреплённый сверху */
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 24px 14px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            background: var(--surface-elevated);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            border-radius: 24px 24px 0 0;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .close-x {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            background: var(--surface-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .close-x:hover {
+            background: var(--border);
+            transform: rotate(90deg);
+        }
+
+        .close-x:active {
+            transform: scale(0.9) rotate(90deg);
+        }
+
+        /* Modal Body — прокручиваемая область */
+        .modal-body {
+            padding: 18px 24px 24px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Form */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .deadline-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .deadline-row input[type="number"] {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .deadline-row select {
+            flex: 1.2;
+            min-width: 0;
+        }
+
+        /* Counter */
+        .counter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .counter-row:last-child {
+            border-bottom: none;
+        }
+
+        .counter-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .counter-label {
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .counter-price {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .counter-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: var(--surface-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .counter-btn:hover {
+            background: var(--border);
+            transform: translateY(-1.5px);
+        }
+
+        .counter-btn:active {
+            transform: scale(0.9);
+        }
+
+        .counter-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            min-width: 32px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Toggle */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toggle-label {
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .toggle-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .switch-slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: var(--border);
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+
+        .switch-slider::before {
+            content: '';
+            position: absolute;
+            left: 3px;
+            top: 3px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--surface-elevated);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .switch input:checked+.switch-slider {
+            background: var(--accent);
+        }
+
+        .switch input:checked+.switch-slider::before {
+            transform: translateX(22px);
+        }
+
+        /* Image upload */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: var(--surface-hover);
+        }
+
+        .upload-preview {
+            position: relative;
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .upload-preview img {
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            object-fit: cover;
+        }
+
+        .upload-remove {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.8rem;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-remove:active {
+            transform: scale(0.9);
+        }
+
+        /* Receipt final */
+        .receipt {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .receipt-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.92rem;
+            gap: 12px;
+        }
+
+        .receipt-item:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-item-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .receipt-item-qty {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .receipt-item-price {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0 4px;
+            margin-top: 8px;
+            border-top: 2px solid var(--accent);
+            font-size: 1.35rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .receipt-total-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .receipt-discount {
+            color: #16a34a;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .receipt-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            margin: 12px 0;
+            cursor: zoom-in;
+            background: var(--surface-elevated);
+        }
+
+        .receipt-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            background: var(--surface-elevated);
+            border-radius: var(--radius-sm);
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .receipt-actions .btn {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        /* List */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .list-scroll {
+            overflow-y: auto;
+            max-height: 62dvh;
+            padding-right: 4px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-hover);
+            margin-bottom: 10px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .list-item:hover {
+            transform: translateY(-1.5px);
+            box-shadow: var(--shadow);
+        }
+
+        .list-item:active {
+            transform: scale(0.98);
+        }
+
+        .list-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            background: var(--surface-elevated);
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+        }
+
+        .list-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .list-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .list-price {
+            font-weight: 800;
+            font-size: 0.95rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 0.85rem;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Themes */
+        .themes-section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 18px 0 10px;
+        }
+
+        .themes-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        }
+
+        @media (min-width: 768px) {
+            .themes-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .theme-card {
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
+            background: var(--surface-elevated);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .theme-card:active {
+            transform: scale(0.96);
+        }
+
+        .theme-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+        }
+
+        .theme-preview {
+            height: 60px;
+            display: flex;
+            align-items: flex-end;
+            padding: 8px;
+            gap: 4px;
+            position: relative;
+        }
+
+        .theme-preview .tp-surface {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+        }
+
+        .theme-preview .tp-accent {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+        }
+
+        .theme-preview .tp-text {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            margin-left: auto;
+        }
+
+        .theme-name {
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Tutorial */
+        .tut-step {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+            align-items: flex-start;
+        }
+
+        .tut-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .tut-text {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            padding-top: 4px;
+        }
+
+        .tut-text strong {
+            font-weight: 700;
+        }
+
+        /* Onboarding warning */
+        .onboarding-warning {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1.5px solid #ef4444;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: max(20px, var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: var(--accent-text);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0.6;
+        }
+
+        .empty p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+
+        /* Hint */
+        .hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 8px 10px;
+            }
+
+            .logo {
+                font-size: 1rem;
+            }
+
+            .logo-mark {
+                width: 26px;
+                height: 26px;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 8px 10px;
+                font-size: 0.78rem;
+            }
+
+            .modal-header {
+                padding: 16px 18px 12px;
+            }
+
+            .modal-body {
+                padding: 14px 18px 20px;
+            }
+
+            .modal-card {
+                border-radius: 20px;
+                max-height: 90dvh;
+            }
+
+            .modal-header {
+                border-radius: 20px 20px 0 0;
+            }
+
+            .receipt {
+                padding: 16px;
+            }
+
+            .hero {
+                padding: 8vh 16px 6vh;
+            }
+
+            .list-item {
+                flex-wrap: wrap;
+            }
+
+            .list-actions {
+                margin-left: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a class="logo" href="#" onclick="event.preventDefault(); window.scrollTo({top:0,behavior:'smooth'});">
+            <span class="logo-mark">₽</span>
+            <span>PriceCraft</span>
+        </a>
+        <div class="header-actions">
+            <button class="btn btn-list" onclick="openReceiptList()">
+                📂 Список чеков <span class="badge" id="receiptCount">0</span>
+            </button>
+            <button class="btn btn-ghost" onclick="openPriceSettings()">⚙️ Мои цены</button>
+            <button class="btn btn-ghost" onclick="openThemes()">🎨 Темы</button>
+            <button class="btn btn-accent" onclick="openTutorial(true)">❓ Инструкция</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Сметы для дизайнеров инфографики</h1>
+            <p>Считайте стоимость работ для WB и Ozon за секунды. Сохраняйте чеки, отправляйте клиентам PNG или текст.
+            </p>
+            <button class="btn btn-xl" onclick="openConstructor()">🧾 Сформировать чек</button>
+        </section>
+    </main>
+
+    <!-- Overlay -->
+    <div class="modal-overlay" id="overlay" onclick="overlayClick(event)">
+        <div class="modal-card" id="modalCard" onclick="event.stopPropagation()">
+            <div class="modal-header" id="modalHeader">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="close-x" onclick="closeOverlay()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ===== CONSTANTS ===== */
+        const THEMES = [
+            {
+                id: 'notion', name: 'Notion Minimal', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#ffffff 0%,#f4f4f6 100%)', '--surface': 'rgba(255,255,255,0.72)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(0,0,0,0.04)', '--text-main': '#18181b', '--text-muted': '#52525b', '--accent': '#18181b', '--accent-hover': '#27272a', '--accent-text': '#ffffff', '--border': 'rgba(0,0,0,0.10)', '--shadow': '0 8px 32px rgba(0,0,0,0.08)'}
+            },
+            {
+                id: 'mint', name: 'Мятный бриз', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#cffafe 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(5,150,105,0.07)', '--text-main': '#064e3b', '--text-muted': '#065f46', '--accent': '#059669', '--accent-hover': '#047857', '--accent-text': '#ffffff', '--border': 'rgba(5,150,105,0.18)', '--shadow': '0 8px 32px rgba(5,150,105,0.12)'}
+            },
+            {
+                id: 'peach', name: 'Персиковый закат', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#fff7ed 0%,#ffedd5 50%,#ffe4e6 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(234,88,12,0.07)', '--text-main': '#431407', '--text-muted': '#7c2d12', '--accent': '#ea580c', '--accent-hover': '#c2410c', '--accent-text': '#ffffff', '--border': 'rgba(234,88,12,0.18)', '--shadow': '0 8px 32px rgba(234,88,12,0.12)'}
+            },
+            {
+                id: 'lavender', name: 'Лавандовый туман', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#faf5ff 0%,#f3e8ff 50%,#e0e7ff 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(124,58,237,0.07)', '--text-main': '#2e1065', '--text-muted': '#4c1d95', '--accent': '#7c3aed', '--accent-hover': '#6d28d9', '--accent-text': '#ffffff', '--border': 'rgba(124,58,237,0.18)', '--shadow': '0 8px 32px rgba(124,58,237,0.12)'}
+            },
+            {
+                id: 'sky', name: 'Небесный шёлк', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#dbeafe 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(2,132,199,0.07)', '--text-main': '#0c4a6e', '--text-muted': '#075985', '--accent': '#0284c7', '--accent-hover': '#0369a1', '--accent-text': '#ffffff', '--border': 'rgba(2,132,199,0.18)', '--shadow': '0 8px 32px rgba(2,132,199,0.12)'}
+            },
+            {
+                id: 'lemon', name: 'Лимонный сорбет', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#fefce8 0%,#fef9c3 50%,#ffedd5 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(245,158,11,0.08)', '--text-main': '#1c1917', '--text-muted': '#44403c', '--accent': '#f59e0b', '--accent-hover': '#d97706', '--accent-text': '#1c1917', '--border': 'rgba(245,158,11,0.22)', '--shadow': '0 8px 32px rgba(245,158,11,0.14)'}
+            },
+            {
+                id: 'sakura', name: 'Цветущая Сакура', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#fff1f2 0%,#ffe4e6 50%,#fce7f3 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(225,29,72,0.07)', '--text-main': '#4c0519', '--text-muted': '#881337', '--accent': '#e11d48', '--accent-hover': '#be123c', '--accent-text': '#ffffff', '--border': 'rgba(225,29,72,0.18)', '--shadow': '0 8px 32px rgba(225,29,72,0.12)'}
+            },
+            {
+                id: 'latte', name: 'Карамельный Латте', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#fdf8f6 0%,#f5ebe0 50%,#e6ccb2 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(180,83,9,0.07)', '--text-main': '#2c1810', '--text-muted': '#5c4033', '--accent': '#b45309', '--accent-hover': '#92400e', '--accent-text': '#ffffff', '--border': 'rgba(180,83,9,0.18)', '--shadow': '0 8px 32px rgba(180,83,9,0.12)'}
+            },
+            {
+                id: 'matcha', name: 'Матча и Молоко', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#f7fee7 0%,#ecfccb 50%,#dcfce7 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(77,124,15,0.07)', '--text-main': '#1a2e05', '--text-muted': '#365314', '--accent': '#4d7c0f', '--accent-hover': '#3f6212', '--accent-text': '#ffffff', '--border': 'rgba(77,124,15,0.18)', '--shadow': '0 8px 32px rgba(77,124,15,0.12)'}
+            },
+            {
+                id: 'arctic', name: 'Ледяная Арктика', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#f8fafc 0%,#e2e8f0 50%,#e0f2fe 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(37,99,235,0.07)', '--text-main': '#0f172a', '--text-muted': '#334155', '--accent': '#2563eb', '--accent-hover': '#1d4ed8', '--accent-text': '#ffffff', '--border': 'rgba(37,99,235,0.18)', '--shadow': '0 8px 32px rgba(37,99,235,0.12)'}
+            },
+            {
+                id: 'yuzu', name: 'Японский Юдзу', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#fafaf5 0%,#f4f6e8 50%,#fef3c7 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(21,128,61,0.07)', '--text-main': '#1c2117', '--text-muted': '#3f4a35', '--accent': '#15803d', '--accent-hover': '#166534', '--accent-text': '#ffffff', '--border': 'rgba(21,128,61,0.18)', '--shadow': '0 8px 32px rgba(21,128,61,0.12)'}
+            },
+            {
+                id: 'truffle', name: 'Белый Трюфель', dark: false,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#faf8f5 0%,#f2ece4 50%,#e7dfd5 100%)', '--surface': 'rgba(255,255,255,0.65)', '--surface-elevated': '#ffffff', '--surface-hover': 'rgba(159,18,57,0.06)', '--text-main': '#1f1a17', '--text-muted': '#4a3f38', '--accent': '#9f1239', '--accent-hover': '#881337', '--accent-text': '#ffffff', '--border': 'rgba(159,18,57,0.16)', '--shadow': '0 8px 32px rgba(159,18,57,0.10)'}
+            },
+            {
+                id: 'oled', name: 'Полночь OLED', dark: true,
+                vars: {'--bg-mesh': 'radial-gradient(circle at 30% 20%,#0a0a15 0%,#050508 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#111118', '--surface-hover': 'rgba(255,255,255,0.07)', '--text-main': '#f8fafc', '--text-muted': '#94a3b8', '--accent': '#3b82f6', '--accent-hover': '#2563eb', '--accent-text': '#ffffff', '--border': 'rgba(255,255,255,0.10)', '--shadow': '0 8px 32px rgba(0,0,0,0.6)'}
+            },
+            {
+                id: 'cyberpunk', name: 'Киберпанк 2077', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#090514 0%,#180b2e 50%,#0f172a 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#1a1030', '--surface-hover': 'rgba(244,63,94,0.10)', '--text-main': '#f5f3ff', '--text-muted': '#c4b5fd', '--accent': '#f43f5e', '--accent-hover': '#e11d48', '--accent-text': '#ffffff', '--border': 'rgba(244,63,94,0.22)', '--shadow': '0 8px 32px rgba(244,63,94,0.18)'}
+            },
+            {
+                id: 'matrix', name: 'Код Матрицы', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#020804 0%,#051a0e 100%)', '--surface': 'rgba(255,255,255,0.03)', '--surface-elevated': '#0a1f12', '--surface-hover': 'rgba(16,185,129,0.10)', '--text-main': '#ecfdf5', '--text-muted': '#6ee7b7', '--accent': '#10b981', '--accent-hover': '#059669', '--accent-text': '#022c22', '--border': 'rgba(16,185,129,0.22)', '--shadow': '0 8px 32px rgba(16,185,129,0.15)'}
+            },
+            {
+                id: 'dracula', name: 'Дракула', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#1e1f29 0%,#282a36 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#30323e', '--surface-hover': 'rgba(189,147,249,0.10)', '--text-main': '#f8f8f2', '--text-muted': '#bfbfbf', '--accent': '#bd93f9', '--accent-hover': '#a78bfa', '--accent-text': '#1e1f29', '--border': 'rgba(189,147,249,0.25)', '--shadow': '0 8px 32px rgba(0,0,0,0.5)'}
+            },
+            {
+                id: 'cosmos', name: 'Глубокий Космос', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#030712 0%,#0f172a 50%,#1e1b4b 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#151c33', '--surface-hover': 'rgba(99,102,241,0.10)', '--text-main': '#f1f5f9', '--text-muted': '#94a3b8', '--accent': '#6366f1', '--accent-hover': '#4f46e5', '--accent-text': '#ffffff', '--border': 'rgba(99,102,241,0.22)', '--shadow': '0 8px 32px rgba(99,102,241,0.18)'}
+            },
+            {
+                id: 'forest', name: 'Ночной Лес', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#040d08 0%,#0a1f14 50%,#06281e 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#0f2a1d', '--surface-hover': 'rgba(52,211,153,0.10)', '--text-main': '#f0fdf4', '--text-muted': '#86efac', '--accent': '#34d399', '--accent-hover': '#10b981', '--accent-text': '#022c22', '--border': 'rgba(52,211,153,0.22)', '--shadow': '0 8px 32px rgba(52,211,153,0.15)'}
+            },
+            {
+                id: 'magma', name: 'Магма и Вулкан', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#0c0606 0%,#1f0a0a 50%,#290d09 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#1f0d0a', '--surface-hover': 'rgba(249,115,22,0.10)', '--text-main': '#fef2f2', '--text-muted': '#fca5a5', '--accent': '#f97316', '--accent-hover': '#ea580c', '--accent-text': '#ffffff', '--border': 'rgba(249,115,22,0.22)', '--shadow': '0 8px 32px rgba(249,115,22,0.18)'}
+            },
+            {
+                id: 'amethyst', name: 'Королевский Аметист', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#0d0617 0%,#1e0d36 50%,#2e1065 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#1e0d36', '--surface-hover': 'rgba(168,85,247,0.10)', '--text-main': '#faf5ff', '--text-muted': '#d8b4fe', '--accent': '#a855f7', '--accent-hover': '#9333ea', '--accent-text': '#ffffff', '--border': 'rgba(168,85,247,0.22)', '--shadow': '0 8px 32px rgba(168,85,247,0.18)'}
+            },
+            {
+                id: 'dunes', name: 'Золото Дюн', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#0f0c08 0%,#1c160e 50%,#292014 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#231c10', '--surface-hover': 'rgba(234,179,8,0.10)', '--text-main': '#fefce8', '--text-muted': '#d6c88a', '--accent': '#eab308', '--accent-hover': '#ca8a04', '--accent-text': '#1c1917', '--border': 'rgba(234,179,8,0.22)', '--shadow': '0 8px 32px rgba(234,179,8,0.15)'}
+            },
+            {
+                id: 'nord', name: 'Северный Nord', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#242933 0%,#2e3440 50%,#3b4252 100%)', '--surface': 'rgba(255,255,255,0.05)', '--surface-elevated': '#3b4252', '--surface-hover': 'rgba(136,192,208,0.10)', '--text-main': '#eceff4', '--text-muted': '#d8dee9', '--accent': '#88c0d0', '--accent-hover': '#81a1c1', '--accent-text': '#242933', '--border': 'rgba(136,192,208,0.25)', '--shadow': '0 8px 32px rgba(0,0,0,0.4)'}
+            },
+            {
+                id: 'tokyo', name: 'Токийский Неон', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#060918 0%,#0f172a 50%,#16123b 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#10162b', '--surface-hover': 'rgba(6,182,212,0.10)', '--text-main': '#f8fafc', '--text-muted': '#67e8f9', '--accent': '#06b6d4', '--accent-hover': '#0891b2', '--accent-text': '#042f2e', '--border': 'rgba(6,182,212,0.25)', '--shadow': '0 8px 32px rgba(6,182,212,0.18)'}
+            },
+            {
+                id: 'emerald', name: 'Изумрудный Бархат', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#04100d 0%,#09221c 50%,#132a22 100%)', '--surface': 'rgba(255,255,255,0.04)', '--surface-elevated': '#0e251c', '--surface-hover': 'rgba(250,204,21,0.08)', '--text-main': '#f5f5f0', '--text-muted': '#d4d4a8', '--accent': '#facc15', '--accent-hover': '#eab308', '--accent-text': '#141410', '--border': 'rgba(250,204,21,0.20)', '--shadow': '0 8px 32px rgba(250,204,21,0.12)'}
+            },
+            {
+                id: 'chrome', name: 'Хром и Обсидиан', dark: true,
+                vars: {'--bg-mesh': 'linear-gradient(135deg,#09090b 0%,#18181b 50%,#27272a 100%)', '--surface': 'rgba(255,255,255,0.05)', '--surface-elevated': '#27272a', '--surface-hover': 'rgba(250,250,250,0.08)', '--text-main': '#fafafa', '--text-muted': '#a1a1aa', '--accent': '#fafafa', '--accent-hover': '#e4e4e7', '--accent-text': '#09090b', '--border': 'rgba(250,250,250,0.15)', '--shadow': '0 8px 32px rgba(0,0,0,0.5)'}
+            }
+        ];
+
+        const STORAGE_KEYS = {
+            THEME: 'pricecraft_theme',
+            PRICES: 'pricecraft_prices',
+            SIGNATURE: 'pricecraft_signature',
+            TUTORIAL: 'pricecraft_tutorial_done',
+            ONBOARDING: 'pricecraft_onboarding_completed',
+            RECEIPTS_LS: 'pricecraft_receipts_ls'
+        };
+
+        const DEFAULT_PRICES = {
+            mainSlide: 800,
+            extraSlide: 500,
+            photoEdit: 150,
+            resize: 150,
+            rushPercent: 30,
+            sourceFiles: 500,
+            extendedEdits: 300
+        };
+
+        const TIME_UNITS = ['минут', 'часов', 'дней'];
+
+        /* ===== STATE ===== */
+        let state = {
+            currentTheme: 'notion',
+            prices: {...DEFAULT_PRICES},
+            signature: '',
+            receipts: [],
+            editingReceiptId: null,
+            currentReceipt: null,
+            tempImageData: null,
+            constructData: null,
+            db: null,
+            onboardingActive: false
+        };
+
+        /* ===== INDEXEDDB ===== */
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('PriceCraftDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('receipts')) {
+                        const store = db.createObjectStore('receipts', {keyPath: 'id'});
+                        store.createIndex('createdAt', 'createdAt', {unique: false});
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function dbGetAll() {
+            return new Promise((resolve, reject) => {
+                if (!state.db) return resolve([]);
+                const tx = state.db.transaction('receipts', 'readonly');
+                const store = tx.objectStore('receipts');
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbPut(receipt) {
+            return new Promise((resolve, reject) => {
+                if (!state.db) return reject('No DB');
+                const tx = state.db.transaction('receipts', 'readwrite');
+                const store = tx.objectStore('receipts');
+                const req = store.put(receipt);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbDelete(id) {
+            return new Promise((resolve, reject) => {
+                if (!state.db) return reject('No DB');
+                const tx = state.db.transaction('receipts', 'readwrite');
+                const store = tx.objectStore('receipts');
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        /* ===== UTILS ===== */
+        function vibrate(ms = 12) {
+            try {navigator.vibrate?.(ms);} catch (e) { }
+        }
+
+        function formatMoney(n) {
+            return new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+        }
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('ru-RU', {day: 'numeric', month: 'short', year: 'numeric'});
+        }
+
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._timeout);
+            t._timeout = setTimeout(() => t.classList.remove('show'), 2400);
+        }
+
+        function pluralize(n, forms) {
+            n = Math.abs(n) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return forms[2];
+            if (n1 > 1 && n1 < 5) return forms[1];
+            if (n1 === 1) return forms[0];
+            return forms[2];
+        }
+
+        function formatDeadline(deadlineVal, deadlineUnit) {
+            if (!deadlineVal && !deadlineUnit) return '';
+            const n = Number(deadlineVal) || 0;
+            const u = deadlineUnit || 'дней';
+            if (u === 'минут') return n + ' ' + pluralize(n, ['минута', 'минуты', 'минут']);
+            if (u === 'часов') return n + ' ' + pluralize(n, ['час', 'часа', 'часов']);
+            return n + ' ' + pluralize(n, ['день', 'дня', 'дней']);
+        }
+
+        /* ===== THEME ===== */
+        function applyTheme(themeId) {
+            const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
+            state.currentTheme = theme.id;
+            const root = document.documentElement;
+            for (const [key, val] of Object.entries(theme.vars)) {
+                root.style.setProperty(key, val);
+            }
+            localStorage.setItem(STORAGE_KEYS.THEME, theme.id);
+            updateMetaThemeColor();
+            document.querySelectorAll('.theme-card').forEach(c => {
+                c.classList.toggle('active', c.dataset.themeId === theme.id);
+            });
+        }
+
+        function updateMetaThemeColor() {
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+                const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-mesh');
+                meta.setAttribute('content', bg.includes('#050508') ? '#050508' : '#ffffff');
+            }
+        }
+
+        function openThemes() {
+            const light = THEMES.filter(t => !t.dark);
+            const dark = THEMES.filter(t => t.dark);
+            const bodyHtml = `
+    <div class="themes-section-title">Светлые (${light.length})</div>
+    <div class="themes-grid">
+      ${light.map(t => themeCardHtml(t)).join('')}
+    </div>
+    <div class="themes-section-title">Тёмные (${dark.length})</div>
+    <div class="themes-grid">
+      ${dark.map(t => themeCardHtml(t)).join('')}
+    </div>
+  `;
+            openModal({title: '🎨 Галерея тем', body: bodyHtml, size: 'modal-lg'});
+            vibrate();
+        }
+
+        function themeCardHtml(t) {
+            const v = t.vars;
+            return `<div class="theme-card ${state.currentTheme === t.id ? 'active' : ''}" data-theme-id="${t.id}" onclick="selectTheme('${t.id}')">
+    <div class="theme-preview" style="background:${v['--bg-mesh']}">
+      <div class="tp-surface" style="background:${v['--surface-elevated']}"></div>
+      <div class="tp-accent" style="background:${v['--accent']}"></div>
+      <div class="tp-text" style="background:${v['--text-main']}"></div>
+    </div>
+    <div class="theme-name" style="color:${v['--text-main']};background:${v['--surface-elevated']}">${escapeHtml(t.name)}</div>
+  </div>`;
+        }
+
+        function selectTheme(id) {
+            applyTheme(id);
+            document.querySelectorAll('.theme-card').forEach(c => {
+                c.classList.toggle('active', c.dataset.themeId === id);
+            });
+            vibrate();
+        }
+
+        /* ===== PRICES ===== */
+        function openPriceSettings() {
+            const p = state.prices;
+            const isOnboarding = state.onboardingActive;
+            const bodyHtml = `
+    <div id="onboardingWarning" style="display:${isOnboarding ? 'block' : 'none'}" class="onboarding-warning">
+      ⚠️ Сначала укажите вашу подпись дизайнера и нажмите «Сохранить настройки»
+    </div>
+    <div class="field">
+      <label>Подпись исполнителя / дизайнера</label>
+      <input id="inpSignature" type="text" placeholder="Например: Анна Дизайнер" value="${escapeHtml(state.signature)}" />
+    </div>
+    <div class="divider"></div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Главные слайды (обложки), ₽/шт</label>
+        <input id="inpMain" type="number" min="0" step="50" value="${p.mainSlide}" />
+      </div>
+      <div class="field">
+        <label>Доп. слайды (инфографика), ₽/шт</label>
+        <input id="inpExtra" type="number" min="0" step="50" value="${p.extraSlide}" />
+      </div>
+      <div class="field">
+        <label>Вырезка фона / ретушь, ₽/шт</label>
+        <input id="inpPhoto" type="number" min="0" step="10" value="${p.photoEdit}" />
+      </div>
+      <div class="field">
+        <label>Ресайз под 2-й маркетплейс, ₽/шт</label>
+        <input id="inpResize" type="number" min="0" step="10" value="${p.resize}" />
+      </div>
+      <div class="field">
+        <label>Срочность, % к стоимости</label>
+        <input id="inpRush" type="number" min="0" step="5" value="${p.rushPercent}" />
+      </div>
+      <div class="field">
+        <label>Исходники (Figma/PSD), ₽</label>
+        <input id="inpSource" type="number" min="0" step="50" value="${p.sourceFiles}" />
+      </div>
+      <div class="field">
+        <label>Расширенные правки, ₽</label>
+        <input id="inpEdits" type="number" min="0" step="50" value="${p.extendedEdits}" />
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid-2">
+      <button class="btn" onclick="exportDatabase()">💾 Экспорт базы (JSON)</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">📂 Импорт базы</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDatabase(event)" />
+    <div class="divider"></div>
+    <button class="btn btn-accent" style="width:100%" onclick="savePriceSettings()">Сохранить настройки</button>
+  `;
+            openModal({title: '⚙️ Мои цены', body: bodyHtml, size: 'modal'});
+        }
+
+        function savePriceSettings() {
+            const sig = document.getElementById('inpSignature')?.value.trim() || '';
+            if (state.onboardingActive && !sig) {
+                const warn = document.getElementById('onboardingWarning');
+                if (warn) {warn.style.display = 'block'; warn.textContent = '⚠️ Сначала укажите вашу подпись дизайнера и нажмите «Сохранить настройки»';}
+                showToast('Укажите подпись дизайнера');
+                return;
+            }
+            const p = {
+                mainSlide: Math.max(0, Number(document.getElementById('inpMain').value) || 0),
+                extraSlide: Math.max(0, Number(document.getElementById('inpExtra').value) || 0),
+                photoEdit: Math.max(0, Number(document.getElementById('inpPhoto').value) || 0),
+                resize: Math.max(0, Number(document.getElementById('inpResize').value) || 0),
+                rushPercent: Math.max(0, Number(document.getElementById('inpRush').value) || 0),
+                sourceFiles: Math.max(0, Number(document.getElementById('inpSource').value) || 0),
+                extendedEdits: Math.max(0, Number(document.getElementById('inpEdits').value) || 0)
+            };
+            state.prices = p;
+            state.signature = sig;
+            localStorage.setItem(STORAGE_KEYS.PRICES, JSON.stringify(p));
+            localStorage.setItem(STORAGE_KEYS.SIGNATURE, state.signature);
+
+            if (state.onboardingActive) {
+                state.onboardingActive = false;
+                localStorage.setItem(STORAGE_KEYS.ONBOARDING, 'true');
+            }
+            closeOverlay();
+            showToast('Настройки сохранены');
+            vibrate();
+        }
+
+        /* ===== EXPORT / IMPORT ===== */
+        async function exportDatabase() {
+            try {
+                const receipts = await dbGetAll();
+                const data = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    theme: state.currentTheme,
+                    prices: state.prices,
+                    signature: state.signature,
+                    receipts: receipts
+                };
+                const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pricecraft_backup_${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('База экспортирована');
+            } catch (e) {
+                showToast('Ошибка экспорта');
+            }
+            vibrate();
+        }
+
+        async function importDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+                if (!data || typeof data !== 'object') throw new Error('Invalid');
+                if (data.prices) {
+                    state.prices = {...DEFAULT_PRICES, ...data.prices};
+                    localStorage.setItem(STORAGE_KEYS.PRICES, JSON.stringify(state.prices));
+                }
+                if (typeof data.signature === 'string') {
+                    state.signature = data.signature;
+                    localStorage.setItem(STORAGE_KEYS.SIGNATURE, state.signature);
+                }
+                if (data.theme) applyTheme(data.theme);
+                if (Array.isArray(data.receipts)) {
+                    for (const r of data.receipts) {
+                        if (r && r.id) await dbPut(r);
+                    }
+                }
+                await refreshReceipts();
+                showToast('База импортирована');
+                closeOverlay();
+                updateReceiptCount();
+            } catch (e) {
+                showToast('Ошибка импорта');
+            }
+            vibrate();
+            event.target.value = '';
+        }
+
+        /* ===== CONSTRUCTOR ===== */
+        function openConstructor(receiptToEdit = null) {
+            state.editingReceiptId = receiptToEdit ? receiptToEdit.id : null;
+            state.tempImageData = receiptToEdit?.imageData || null;
+
+            const d = receiptToEdit || {
+                serviceName: '', clientName: '', signature: state.signature,
+                platform: 'Wildberries',
+                mainSlides: 1, extraSlides: 0, photoEdits: 0, resizes: 0,
+                rush: false, sourceFiles: false, extendedEdits: false,
+                discount: 0, deadline: '2–3 рабочих дня', deadlineValue: 2, deadlineUnit: 'дней',
+                terms: '', imageData: null
+            };
+
+            // Миграция старого формата deadline
+            let deadlineVal = d.deadlineValue;
+            let deadlineUnit = d.deadlineUnit;
+            if (deadlineVal === undefined) {
+                if (d.deadline) {
+                    const m = String(d.deadline).match(/(\d+)/);
+                    deadlineVal = m ? Number(m[1]) : 2;
+                    deadlineUnit = 'дней';
+                } else {
+                    deadlineVal = 2;
+                    deadlineUnit = 'дней';
+                }
+            }
+
+            state.constructData = {...d, deadlineValue: deadlineVal, deadlineUnit: deadlineUnit};
+
+            const p = state.prices;
+            const bodyHtml = `
+    <div class="field">
+      <label>Название услуги / проекта</label>
+      <input id="cService" type="text" placeholder="Инфографика для увлажнителя воздуха WB" value="${escapeHtml(d.serviceName)}" />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Имя заказчика (необязательно)</label>
+        <input id="cClient" type="text" placeholder="ООО Ромашка" value="${escapeHtml(d.clientName || '')}" />
+      </div>
+      <div class="field">
+        <label>Подпись исполнителя</label>
+        <input id="cSignature" type="text" placeholder="Ваше имя" value="${escapeHtml(d.signature || state.signature)}" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Площадка</label>
+      <select id="cPlatform">
+        ${['Wildberries', 'Ozon', 'WB + Ozon', 'Другой дизайн'].map(o => `<option value="${o}" ${d.platform === o ? 'selected' : ''}>${o}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">Характеристики заказа</div>
+
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-label">Главные слайды (обложки)</div>
+        <div class="counter-price">${formatMoney(p.mainSlide)} / шт</div>
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="changeCounter('mainSlides',-1)">−</button>
+        <span class="counter-val" id="valMainSlides">${d.mainSlides}</span>
+        <button class="counter-btn" onclick="changeCounter('mainSlides',1)">+</button>
+      </div>
+    </div>
+
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-label">Дополнительные слайды</div>
+        <div class="counter-price">${formatMoney(p.extraSlide)} / шт</div>
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="changeCounter('extraSlides',-1)">−</button>
+        <span class="counter-val" id="valExtraSlides">${d.extraSlides}</span>
+        <button class="counter-btn" onclick="changeCounter('extraSlides',1)">+</button>
+      </div>
+    </div>
+
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-label">Вырезка фона / ретушь фото</div>
+        <div class="counter-price">${formatMoney(p.photoEdit)} / шт</div>
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="changeCounter('photoEdits',-1)">−</button>
+        <span class="counter-val" id="valPhotoEdits">${d.photoEdits}</span>
+        <button class="counter-btn" onclick="changeCounter('photoEdits',1)">+</button>
+      </div>
+    </div>
+
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-label">Ресайз слайдов под 2-й маркетплейс</div>
+        <div class="counter-price">${formatMoney(p.resize)} / шт</div>
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="changeCounter('resizes',-1)">−</button>
+        <span class="counter-val" id="valResizes">${d.resizes}</span>
+        <button class="counter-btn" onclick="changeCounter('resizes',1)">+</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">⚡ Срочный заказ за 24 часа</div>
+        <div class="toggle-sub">+${p.rushPercent}% к стоимости</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="cRush" ${d.rush ? 'checked' : ''} />
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">🎨 Передача исходников (Figma / PSD)</div>
+        <div class="toggle-sub">+${formatMoney(p.sourceFiles)}</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="cSourceFiles" ${d.sourceFiles ? 'checked' : ''} />
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label">🔄 Расширенный пакет правок</div>
+        <div class="toggle-sub">+${formatMoney(p.extendedEdits)}</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="cExtendedEdits" ${d.extendedEdits ? 'checked' : ''} />
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Скидка (%)</label>
+        <input id="cDiscount" type="number" min="0" max="100" step="1" value="${d.discount || 0}" />
+        <div class="hint">0, 5, 10, 15 или вручную</div>
+      </div>
+      <div class="field">
+        <label>Срок выполнения</label>
+        <div class="deadline-row">
+          <input id="cDeadlineValue" type="number" min="1" step="1" value="${deadlineVal}" />
+          <select id="cDeadlineUnit">
+            ${TIME_UNITS.map(u => `<option value="${u}" ${deadlineUnit === u ? 'selected' : ''}>${u}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Условия / комментарий</label>
+      <textarea id="cTerms" placeholder="Предоплата 50%, 2 бесплатных круга правок">${escapeHtml(d.terms || '')}</textarea>
+    </div>
+
+    <div class="field">
+      <label>🖼️ Прикрепить картинку работы (необязательно • PNG, JPG, WebP)</label>
+      <div class="upload-zone" id="uploadZone">
+        <div style="font-size:1.5rem;margin-bottom:6px;">📎</div>
+        <div>Нажмите или перетащите файл сюда</div>
+        <input type="file" id="cImageInput" accept="image/png,image/jpeg,image/webp" style="display:none" />
+      </div>
+      <div class="upload-preview" id="uploadPreview" style="display:${state.tempImageData ? 'inline-block' : 'none'}">
+        <img id="previewImg" src="${state.tempImageData || ''}" alt="Превью" />
+        <button class="upload-remove" onclick="removeTempImage()">✕</button>
+      </div>
+    </div>
+
+    <button class="btn btn-accent btn-lg" style="width:100%;margin-top:8px" onclick="calculateReceipt()">✨ Рассчитать и показать финальный чек</button>
+  `;
+            openModal({title: receiptToEdit ? '✏️ Редактирование чека' : '🧾 Новый чек', body: bodyHtml, size: 'modal'});
+            setupUploadZone();
+            vibrate();
+        }
+
+        function changeCounter(field, delta) {
+            const el = document.getElementById('val' + field.charAt(0).toUpperCase() + field.slice(1));
+            if (!el) return;
+            let val = Math.max(0, (parseInt(el.textContent) || 0) + delta);
+            el.textContent = val;
+            state.constructData[field] = val;
+            vibrate();
+        }
+
+        function setupUploadZone() {
+            const zone = document.getElementById('uploadZone');
+            const input = document.getElementById('cImageInput');
+            if (!zone || !input) return;
+
+            zone.addEventListener('click', () => input.click());
+            zone.addEventListener('dragover', (e) => {e.preventDefault(); zone.classList.add('dragover');});
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) handleImageFile(file);
+            });
+            input.addEventListener('change', () => {
+                if (input.files[0]) handleImageFile(input.files[0]);
+            });
+        }
+
+        function handleImageFile(file) {
+            if (!file.type.match(/^image\/(png|jpeg|webp)$/)) {
+                showToast('Только PNG, JPG или WebP');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                compressImage(e.target.result, 1000, 0.82, (compressed) => {
+                    state.tempImageData = compressed;
+                    const preview = document.getElementById('uploadPreview');
+                    const img = document.getElementById('previewImg');
+                    if (preview && img) {
+                        img.src = compressed;
+                        preview.style.display = 'inline-block';
+                    }
+                    showToast('Картинка загружена');
+                });
+            };
+            reader.readAsDataURL(file);
+            vibrate();
+        }
+
+        function compressImage(dataUrl, maxSize, quality, callback) {
+            const img = new Image();
+            img.onload = () => {
+                let {width, height} = img;
+                if (width > maxSize || height > maxSize) {
+                    const ratio = Math.min(maxSize / width, maxSize / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                callback(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => callback(dataUrl);
+            img.src = dataUrl;
+        }
+
+        function removeTempImage() {
+            state.tempImageData = null;
+            const preview = document.getElementById('uploadPreview');
+            if (preview) preview.style.display = 'none';
+            const input = document.getElementById('cImageInput');
+            if (input) input.value = '';
+            vibrate();
+        }
+
+        /* ===== CALCULATE ===== */
+        function getFormData() {
+            return {
+                serviceName: document.getElementById('cService')?.value.trim() || '',
+                clientName: document.getElementById('cClient')?.value.trim() || '',
+                signature: document.getElementById('cSignature')?.value.trim() || '',
+                platform: document.getElementById('cPlatform')?.value || 'Wildberries',
+                mainSlides: state.constructData?.mainSlides || 0,
+                extraSlides: state.constructData?.extraSlides || 0,
+                photoEdits: state.constructData?.photoEdits || 0,
+                resizes: state.constructData?.resizes || 0,
+                rush: document.getElementById('cRush')?.checked || false,
+                sourceFiles: document.getElementById('cSourceFiles')?.checked || false,
+                extendedEdits: document.getElementById('cExtendedEdits')?.checked || false,
+                discount: Math.min(100, Math.max(0, Number(document.getElementById('cDiscount')?.value) || 0)),
+                deadlineValue: Math.max(1, Number(document.getElementById('cDeadlineValue')?.value) || 2),
+                deadlineUnit: document.getElementById('cDeadlineUnit')?.value || 'дней',
+                terms: document.getElementById('cTerms')?.value.trim() || '',
+                imageData: state.tempImageData || null
+            };
+        }
+
+        function calcReceipt(data) {
+            const p = state.prices;
+            const items = [];
+
+            const mainTotal = data.mainSlides * p.mainSlide;
+            if (data.mainSlides > 0) items.push({name: 'Главные слайды (обложки)', qty: data.mainSlides, unit: p.mainSlide, total: mainTotal});
+
+            const extraTotal = data.extraSlides * p.extraSlide;
+            if (data.extraSlides > 0) items.push({name: 'Дополнительные слайды', qty: data.extraSlides, unit: p.extraSlide, total: extraTotal});
+
+            const photoTotal = data.photoEdits * p.photoEdit;
+            if (data.photoEdits > 0) items.push({name: 'Вырезка фона / ретушь', qty: data.photoEdits, unit: p.photoEdit, total: photoTotal});
+
+            const resizeTotal = data.resizes * p.resize;
+            if (data.resizes > 0) items.push({name: 'Ресайз под 2-й маркетплейс', qty: data.resizes, unit: p.resize, total: resizeTotal});
+
+            let subtotal = mainTotal + extraTotal + photoTotal + resizeTotal;
+
+            let rushAmount = 0;
+            if (data.rush) {
+                rushAmount = Math.round(subtotal * p.rushPercent / 100);
+                items.push({name: `⚡ Срочность (+${p.rushPercent}%)`, qty: 1, unit: rushAmount, total: rushAmount});
+                subtotal += rushAmount;
+            }
+
+            if (data.sourceFiles) {
+                items.push({name: '🎨 Передача исходников', qty: 1, unit: p.sourceFiles, total: p.sourceFiles});
+                subtotal += p.sourceFiles;
+            }
+
+            if (data.extendedEdits) {
+                items.push({name: '🔄 Расширенный пакет правок', qty: 1, unit: p.extendedEdits, total: p.extendedEdits});
+                subtotal += p.extendedEdits;
+            }
+
+            const discountAmount = Math.round(subtotal * data.discount / 100);
+            const total = subtotal - discountAmount;
+
+            return {items, subtotal, discountAmount, total, rushAmount};
+        }
+
+        function calculateReceipt() {
+            const data = getFormData();
+            if (!data.serviceName) {
+                showToast('Введите название услуги');
+                document.getElementById('cService')?.focus();
+                return;
+            }
+
+            const calc = calcReceipt(data);
+            state.currentReceipt = {
+                id: state.editingReceiptId || uid(),
+                ...data,
+                ...calc,
+                deadline: formatDeadline(data.deadlineValue, data.deadlineUnit),
+                createdAt: state.editingReceiptId
+                    ? (state.receipts.find(r => r.id === state.editingReceiptId)?.createdAt || new Date().toISOString())
+                    : new Date().toISOString()
+            };
+
+            renderFinalReceipt();
+            vibrate(20);
+        }
+
+        function renderFinalReceipt() {
+            const r = state.currentReceipt;
+            if (!r) return;
+
+            const itemsHtml = r.items.map(it =>
+                `<div class="receipt-item">
+      <div class="receipt-item-name">${escapeHtml(it.name)}<div class="receipt-item-qty">${it.qty} × ${formatMoney(it.unit)}</div></div>
+      <div class="receipt-item-price">${formatMoney(it.total)}</div>
+    </div>`
+            ).join('');
+
+            const imgHtml = r.imageData
+                ? `<img class="receipt-img" src="${r.imageData}" alt="Работа" onclick="openImageZoom('${r.imageData.replace(/'/g, '\\\'')}')" />`
+                : '';
+
+            const discountHtml = r.discount > 0
+                ? `<div class="receipt-discount">Скидка ${r.discount}%: −${formatMoney(r.discountAmount)}</div>`
+                : '';
+
+            const bodyHtml = `
+    <div class="receipt">
+      <div class="receipt-title">${escapeHtml(r.serviceName)}</div>
+      <div class="receipt-meta">
+        <span>📅 ${formatDate(r.createdAt)}</span>
+        <span>🏪 ${escapeHtml(r.platform)}</span>
+        ${r.signature ? `<span>👤 ${escapeHtml(r.signature)}</span>` : ''}
+        ${r.clientName ? `<span>🤝 ${escapeHtml(r.clientName)}</span>` : ''}
+      </div>
+      ${imgHtml}
+      ${itemsHtml}
+      ${discountHtml}
+      <div class="receipt-total">
+        <span class="receipt-total-label">Итого</span>
+        <span>${formatMoney(r.total)}</span>
+      </div>
+      ${r.deadline ? `<div class="receipt-note">⏱ Срок: ${escapeHtml(r.deadline)}</div>` : ''}
+      ${r.terms ? `<div class="receipt-note">📝 ${escapeHtml(r.terms)}</div>` : ''}
+    </div>
+    <div class="receipt-actions">
+      <button class="btn btn-accent btn-lg" style="flex:1" onclick="saveCurrentReceipt()">💾 Сохранить чек</button>
+      <button class="btn btn-lg" style="flex:1" onclick="backToConstructor()">🔄 Рассчитать ещё раз</button>
+    </div>
+    <div class="receipt-actions" style="margin-top:10px">
+      <button class="btn" onclick="downloadReceiptPNG(state.currentReceipt)">📥 Скачать PNG</button>
+      <button class="btn" onclick="copyReceiptText(state.currentReceipt)">📋 Скопировать текст</button>
+    </div>
+  `;
+            openModal({title: '✨ Финальный чек', body: bodyHtml, size: 'modal'});
+        }
+
+        function backToConstructor() {
+            const r = state.currentReceipt;
+            if (r) {
+                openConstructor({
+                    id: r.id, serviceName: r.serviceName, clientName: r.clientName,
+                    signature: r.signature, platform: r.platform,
+                    mainSlides: r.mainSlides, extraSlides: r.extraSlides,
+                    photoEdits: r.photoEdits, resizes: r.resizes,
+                    rush: r.rush, sourceFiles: r.sourceFiles, extendedEdits: r.extendedEdits,
+                    discount: r.discount,
+                    deadlineValue: r.deadlineValue, deadlineUnit: r.deadlineUnit,
+                    deadline: r.deadline, terms: r.terms,
+                    imageData: r.imageData
+                });
+                state.editingReceiptId = r.id;
+                state.tempImageData = r.imageData || null;
+            }
+            vibrate();
+        }
+
+        async function saveCurrentReceipt() {
+            const r = state.currentReceipt;
+            if (!r) return;
+            try {
+                await dbPut(r);
+                await refreshReceipts();
+                updateReceiptCount();
+                showToast('Чек сохранён в список!');
+                vibrate(20);
+            } catch (e) {
+                showToast('Ошибка сохранения');
+            }
+        }
+
+        /* ===== RECEIPTS LIST ===== */
+        async function refreshReceipts() {
+            try {
+                state.receipts = await dbGetAll();
+                state.receipts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } catch (e) {state.receipts = [];}
+        }
+
+        function updateReceiptCount() {
+            const el = document.getElementById('receiptCount');
+            if (el) el.textContent = state.receipts.length;
+        }
+
+        async function openReceiptList() {
+            await refreshReceipts();
+            const bodyHtml = `
+    <div class="search-bar">
+      <input type="text" id="listSearch" placeholder="Поиск по названию или клиенту..." oninput="filterReceiptList()" />
+      <button class="btn btn-accent" onclick="closeOverlay();openConstructor()">+ Новый чек</button>
+    </div>
+    <div class="list-scroll" id="receiptListContainer">${renderReceiptList(state.receipts)}</div>
+  `;
+            openModal({title: '📁 Список чеков', body: bodyHtml, size: 'modal-lg'});
+            vibrate();
+        }
+
+        function renderReceiptList(receipts) {
+            if (!receipts.length) {
+                return `<div class="empty"><div class="empty-icon">📭</div><p>Пока нет сохранённых чеков.<br>Нажмите «Сформировать чек», чтобы создать первый!</p></div>`;
+            }
+            return receipts.map(r => `
+    <div class="list-item" onclick="openReceiptDetail('${r.id}')">
+      ${r.imageData
+                    ? `<img class="list-thumb" src="${r.imageData}" alt="" />`
+                    : `<div class="list-thumb">📁</div>`}
+      <div class="list-body">
+        <div class="list-title">${escapeHtml(r.serviceName)}</div>
+        <div class="list-sub">
+          <span>${escapeHtml(r.platform)}</span>
+          <span>${formatDate(r.createdAt)}</span>
+        </div>
+      </div>
+      <div class="list-price">${formatMoney(r.total)}</div>
+      <div class="list-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn" onclick="renameReceipt('${r.id}')" title="Переименовать">✏️</button>
+        <button class="icon-btn" onclick="deleteReceipt('${r.id}')" title="Удалить" style="color:#ef4444">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function filterReceiptList() {
+            const q = (document.getElementById('listSearch')?.value || '').toLowerCase().trim();
+            const filtered = q
+                ? state.receipts.filter(r =>
+                    r.serviceName.toLowerCase().includes(q) ||
+                    (r.clientName || '').toLowerCase().includes(q))
+                : state.receipts;
+            const container = document.getElementById('receiptListContainer');
+            if (container) container.innerHTML = renderReceiptList(filtered);
+        }
+
+        async function renameReceipt(id) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            const newName = prompt('Новое название услуги:', r.serviceName);
+            if (newName && newName.trim()) {
+                r.serviceName = newName.trim();
+                await dbPut(r);
+                await refreshReceipts();
+                filterReceiptList();
+                showToast('Название обновлено');
+            }
+            vibrate();
+        }
+
+        async function deleteReceipt(id) {
+            if (!confirm('Удалить этот чек?')) return;
+            await dbDelete(id);
+            await refreshReceipts();
+            updateReceiptCount();
+            const container = document.getElementById('receiptListContainer');
+            if (container) container.innerHTML = renderReceiptList(state.receipts);
+            showToast('Чек удалён');
+            vibrate();
+        }
+
+        function openReceiptDetail(id) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            state.currentReceipt = r;
+
+            const itemsHtml = r.items.map(it =>
+                `<div class="receipt-item">
+      <div class="receipt-item-name">${escapeHtml(it.name)}<div class="receipt-item-qty">${it.qty} × ${formatMoney(it.unit)}</div></div>
+      <div class="receipt-item-price">${formatMoney(it.total)}</div>
+    </div>`
+            ).join('');
+
+            const imgHtml = r.imageData
+                ? `<img class="receipt-img" src="${r.imageData}" alt="Работа" onclick="openImageZoom('${r.imageData.replace(/'/g, '\\\'')}')" />`
+                : '';
+
+            const discountHtml = r.discount > 0
+                ? `<div class="receipt-discount">Скидка ${r.discount}%: −${formatMoney(r.discountAmount)}</div>`
+                : '';
+
+            const deadlineText = r.deadline || formatDeadline(r.deadlineValue, r.deadlineUnit);
+
+            const bodyHtml = `
+    <div class="receipt-meta" style="margin-bottom:14px">
+      <span>📅 ${formatDate(r.createdAt)}</span>
+      <span>🏪 ${escapeHtml(r.platform)}</span>
+    </div>
+    ${imgHtml}
+    <div style="font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin:10px 0 6px">Характеристики</div>
+    ${r.signature ? `<div class="receipt-item"><span>Исполнитель</span><span class="receipt-item-price">${escapeHtml(r.signature)}</span></div>` : ''}
+    ${r.clientName ? `<div class="receipt-item"><span>Заказчик</span><span class="receipt-item-price">${escapeHtml(r.clientName)}</span></div>` : ''}
+    <div class="receipt-item"><span>Главные слайды</span><span class="receipt-item-price">${r.mainSlides} шт</span></div>
+    <div class="receipt-item"><span>Доп. слайды</span><span class="receipt-item-price">${r.extraSlides} шт</span></div>
+    <div class="receipt-item"><span>Обработка фото</span><span class="receipt-item-price">${r.photoEdits} шт</span></div>
+    <div class="receipt-item"><span>Ресайз</span><span class="receipt-item-price">${r.resizes} шт</span></div>
+    <div class="receipt-item"><span>Срочность</span><span class="receipt-item-price">${r.rush ? 'Да' : 'Нет'}</span></div>
+    <div class="receipt-item"><span>Исходники</span><span class="receipt-item-price">${r.sourceFiles ? 'Да' : 'Нет'}</span></div>
+    <div class="receipt-item"><span>Расширенные правки</span><span class="receipt-item-price">${r.extendedEdits ? 'Да' : 'Нет'}</span></div>
+    ${deadlineText ? `<div class="receipt-item"><span>Срок</span><span class="receipt-item-price">${escapeHtml(deadlineText)}</span></div>` : ''}
+    ${r.terms ? `<div class="receipt-item"><span>Условия</span><span class="receipt-item-price" style="font-size:0.8rem;max-width:60%;text-align:right">${escapeHtml(r.terms)}</span></div>` : ''}
+    <div class="divider"></div>
+    ${itemsHtml}
+    ${discountHtml}
+    <div class="receipt-total">
+      <span class="receipt-total-label">Итого</span>
+      <span>${formatMoney(r.total)}</span>
+    </div>
+    <div class="receipt-actions" style="margin-top:16px">
+      <button class="btn btn-accent" onclick="downloadReceiptPNG(state.currentReceipt)">📥 Скачать PNG</button>
+      <button class="btn" onclick="copyReceiptText(state.currentReceipt)">📋 Скопировать текстом</button>
+      <button class="btn" onclick="editFromDetail('${r.id}')">✏️ Редактировать</button>
+    </div>
+  `;
+            openModal({title: escapeHtml(r.serviceName), body: bodyHtml, size: 'modal'});
+            vibrate();
+        }
+
+        function editFromDetail(id) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            closeOverlay();
+            setTimeout(() => {
+                openConstructor(r);
+            }, 200);
+        }
+
+        /* ===== IMAGE ZOOM ===== */
+        function openImageZoom(dataUrl) {
+            const bodyHtml = `
+    <img src="${dataUrl}" style="width:100%;border-radius:var(--radius);border:1px solid var(--border)" alt="Работа" />
+  `;
+            openModal({title: '🖼️ Работа', body: bodyHtml, size: 'modal-lg'});
+            vibrate();
+        }
+
+        /* ===== DOWNLOAD PNG ===== */
+        function downloadReceiptPNG(receipt) {
+            if (!receipt) return;
+            const canvas = document.createElement('canvas');
+            const W = 800;
+            const ctx = canvas.getContext('2d');
+
+            const items = receipt.items || [];
+            const hasImage = !!receipt.imageData;
+            let imgEl = null;
+
+            const imgLoadPromise = new Promise((resolve) => {
+                if (!hasImage) return resolve();
+                imgEl = new Image();
+                imgEl.onload = () => resolve();
+                imgEl.onerror = () => {imgEl = null; resolve();};
+                imgEl.src = receipt.imageData;
+            });
+
+            imgLoadPromise.then(() => {
+                let y = 0;
+                const padding = 40;
+                const lineH = 24;
+                let contentH = 0;
+
+                contentH += 60;
+                contentH += 30;
+                if (hasImage && imgEl) {
+                    const maxImgW = W - padding * 2;
+                    const ratio = Math.min(maxImgW / imgEl.width, 280 / imgEl.height);
+                    contentH += imgEl.height * ratio + 30;
+                }
+                contentH += items.length * lineH + 20;
+                if (receipt.discount > 0) contentH += 24;
+                contentH += 60;
+                const deadlineText = receipt.deadline || formatDeadline(receipt.deadlineValue, receipt.deadlineUnit);
+                if (deadlineText) contentH += 24;
+                if (receipt.terms) contentH += 50;
+
+                const H = Math.max(400, contentH + padding * 2 + 80);
+
+                canvas.width = W;
+                canvas.height = H;
+
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(1, '#f4f4f6');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#18181b';
+                ctx.fillRect(0, 0, W, 6);
+
+                y = padding + 30;
+
+                ctx.fillStyle = '#18181b';
+                ctx.font = 'bold 28px ' + getComputedStyle(document.body).fontFamily;
+                ctx.textAlign = 'left';
+                const title = receipt.serviceName || 'Чек';
+                ctx.fillText(title.length > 42 ? title.slice(0, 42) + '…' : title, padding, y);
+                y += 40;
+
+                ctx.font = '16px ' + getComputedStyle(document.body).fontFamily;
+                ctx.fillStyle = '#52525b';
+                ctx.fillText('📅 ' + formatDate(receipt.createdAt) + '    🏪 ' + (receipt.platform || ''), padding, y);
+                y += 30;
+
+                if (hasImage && imgEl) {
+                    const maxImgW = W - padding * 2;
+                    const ratio = Math.min(maxImgW / imgEl.width, 280 / imgEl.height);
+                    const iw = imgEl.width * ratio;
+                    const ih = imgEl.height * ratio;
+                    const ix = (W - iw) / 2;
+                    ctx.drawImage(imgEl, ix, y, iw, ih);
+                    y += ih + 30;
+                }
+
+                ctx.font = '16px ' + getComputedStyle(document.body).fontFamily;
+                for (const it of items) {
+                    ctx.fillStyle = '#18181b';
+                    ctx.textAlign = 'left';
+                    const name = it.qty > 1 ? it.name + '  ×' + it.qty : it.name;
+                    ctx.fillText(name, padding, y);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#18181b';
+                    ctx.fillText(formatMoney(it.total), W - padding, y);
+                    ctx.textAlign = 'left';
+                    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+                    ctx.beginPath();
+                    ctx.moveTo(padding, y + 8);
+                    ctx.lineTo(W - padding, y + 8);
+                    ctx.stroke();
+                    y += lineH;
+                }
+
+                y += 10;
+
+                if (receipt.discount > 0) {
+                    ctx.fillStyle = '#16a34a';
+                    ctx.font = 'bold 16px ' + getComputedStyle(document.body).fontFamily;
+                    ctx.fillText('Скидка ' + receipt.discount + '%: −' + formatMoney(receipt.discountAmount), padding, y);
+                    y += 24;
+                }
+
+                y += 10;
+
+                ctx.strokeStyle = '#18181b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(W - padding, y);
+                ctx.stroke();
+                y += 40;
+
+                ctx.font = 'bold 24px ' + getComputedStyle(document.body).fontFamily;
+                ctx.fillStyle = '#18181b';
+                ctx.textAlign = 'left';
+                ctx.fillText('ИТОГО', padding, y);
+                ctx.textAlign = 'right';
+                ctx.font = 'bold 30px ' + getComputedStyle(document.body).fontFamily;
+                ctx.fillText(formatMoney(receipt.total), W - padding, y);
+
+                y += 40;
+
+                ctx.textAlign = 'left';
+                ctx.font = '14px ' + getComputedStyle(document.body).fontFamily;
+                ctx.fillStyle = '#52525b';
+                if (deadlineText) {
+                    ctx.fillText('⏱ Срок: ' + deadlineText, padding, y);
+                    y += 24;
+                }
+                if (receipt.terms) {
+                    const words = receipt.terms.split(' ');
+                    let line = '📝 ';
+                    for (const w of words) {
+                        if (ctx.measureText(line + w).width > W - padding * 2) {
+                            ctx.fillText(line, padding, y);
+                            y += 20;
+                            line = '   ';
+                        }
+                        line += w + ' ';
+                    }
+                    ctx.fillText(line, padding, y);
+                }
+
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'pricecraft_' + (receipt.serviceName || 'receipt').replace(/[^a-zA-Zа-яА-Я0-9]/g, '_').slice(0, 30) + '.png';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('PNG скачан');
+                }, 'image/png');
+            });
+            vibrate();
+        }
+
+        /* ===== COPY TEXT ===== */
+        function copyReceiptText(receipt) {
+            if (!receipt) return;
+            const deadlineText = receipt.deadline || formatDeadline(receipt.deadlineValue, receipt.deadlineUnit);
+            const lines = [];
+            lines.push('🧾 ' + receipt.serviceName);
+            lines.push('📅 ' + formatDate(receipt.createdAt) + '  |  🏪 ' + receipt.platform);
+            if (receipt.signature) lines.push('👤 Исполнитель: ' + receipt.signature);
+            if (receipt.clientName) lines.push('🤝 Заказчик: ' + receipt.clientName);
+            lines.push('');
+            lines.push('── Позиции ──');
+            for (const it of receipt.items) {
+                lines.push(it.name + (it.qty > 1 ? ' ×' + it.qty : '') + ' — ' + formatMoney(it.total));
+            }
+            if (receipt.discount > 0) {
+                lines.push('Скидка ' + receipt.discount + '%: −' + formatMoney(receipt.discountAmount));
+            }
+            lines.push('');
+            lines.push('💰 ИТОГО: ' + formatMoney(receipt.total));
+            if (deadlineText) lines.push('⏱ Срок: ' + deadlineText);
+            if (receipt.terms) lines.push('📝 ' + receipt.terms);
+
+            const text = lines.join('\n');
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Скопировано в буфер')).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+            vibrate();
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {document.execCommand('copy'); showToast('Скопировано');} catch (e) {showToast('Не удалось скопировать');}
+            document.body.removeChild(ta);
+        }
+
+        /* ===== MODAL MANAGEMENT ===== */
+        function openModal({title, body, size = 'modal'}) {
+            const overlay = document.getElementById('overlay');
+            const card = document.getElementById('modalCard');
+            const titleEl = document.getElementById('modalTitle');
+            const bodyEl = document.getElementById('modalBody');
+            if (!overlay || !card || !titleEl || !bodyEl) return;
+
+            titleEl.textContent = title || '';
+            bodyEl.innerHTML = body || '';
+            card.className = 'modal-card ' + size;
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            bodyEl.scrollTop = 0;
+        }
+
+        function closeOverlay() {
+            // Блокировка закрытия во время онбординга
+            if (state.onboardingActive) {
+                const warn = document.getElementById('onboardingWarning');
+                if (warn) warn.style.display = 'block';
+                showToast('Сначала сохраните настройки');
+                vibrate();
+                return;
+            }
+            const overlay = document.getElementById('overlay');
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+            state.tempImageData = null;
+            vibrate();
+        }
+
+        function overlayClick(e) {
+            if (e.target === document.getElementById('overlay')) {
+                closeOverlay();
+            }
+        }
+
+        /* ===== TUTORIAL ===== */
+        function openTutorial(force = false) {
+            if (!force && localStorage.getItem(STORAGE_KEYS.TUTORIAL) === 'true' && !state.onboardingActive) return;
+            const isFirstTime = state.onboardingActive;
+            const bodyHtml = `
+    <div class="tut-step">
+      <div class="tut-num">1</div>
+      <div class="tut-text">Нажмите большую кнопку <strong>«🧾 Сформировать чек»</strong> на главном экране.</div>
+    </div>
+    <div class="tut-step">
+      <div class="tut-num">2</div>
+      <div class="tut-text">Задайте параметры: название услуги, количество слайдов, опции. Фото работы загружать <strong>необязательно</strong> — чек можно сохранить и без него.</div>
+    </div>
+    <div class="tut-step">
+      <div class="tut-num">3</div>
+      <div class="tut-text">Посмотрите красивый финальный чек. Если всё верно — нажмите <strong>«💾 Сохранить чек»</strong>. Если нужно пересчитать — <strong>«🔄 Рассчитать ещё раз»</strong>.</div>
+    </div>
+    <div class="tut-step">
+      <div class="tut-num">4</div>
+      <div class="tut-text">В любой момент откройте <strong>«📂 Список чеков»</strong> в шапке, чтобы найти заказ, скачать PNG для клиента или скопировать текст.</div>
+    </div>
+    <div class="tut-step">
+      <div class="tut-num">5</div>
+      <div class="tut-text">Настройте свои цены в <strong>«⚙️ Мои цены»</strong> и выберите тему в <strong>«🎨 Темы»</strong>. Всё сохраняется автоматически!</div>
+    </div>
+    ${isFirstTime ? `<div class="tut-step"><div class="tut-num">6</div><div class="tut-text">Сейчас откроется окно <strong>«⚙️ Мои цены»</strong> — укажите вашу подпись дизайнера и проверьте расценки. Это обязательная первичная настройка.</div></div>` : ''}
+    <button class="btn btn-accent btn-lg" style="width:100%;margin-top:12px" onclick="handleTutorialClose()">Понятно, начать работу!</button>
+  `;
+            openModal({title: '👋 Добро пожаловать в PriceCraft!', body: bodyHtml, size: 'modal-sm'});
+            localStorage.setItem(STORAGE_KEYS.TUTORIAL, 'true');
+            vibrate();
+        }
+
+        function handleTutorialClose() {
+            const wasOnboarding = state.onboardingActive;
+            closeOverlay();
+            if (wasOnboarding) {
+                setTimeout(() => {
+                    state.onboardingActive = true;
+                    openPriceSettings();
+                }, 350);
+            }
+        }
+
+        /* ===== ONBOARDING ===== */
+        function startOnboarding() {
+            state.onboardingActive = true;
+            // Показываем инструкцию, потом — мои цены
+            setTimeout(() => openTutorial(true), 500);
+        }
+
+        /* ===== INIT ===== */
+        async function init() {
+            // Загрузка темы
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (savedTheme && THEMES.find(t => t.id === savedTheme)) {
+                applyTheme(savedTheme);
+            } else {
+                applyTheme('notion');
+            }
+
+            // Загрузка цен
+            try {
+                const savedPrices = localStorage.getItem(STORAGE_KEYS.PRICES);
+                if (savedPrices) state.prices = {...DEFAULT_PRICES, ...JSON.parse(savedPrices)};
+            } catch (e) { }
+            try {
+                state.signature = localStorage.getItem(STORAGE_KEYS.SIGNATURE) || '';
+            } catch (e) { }
+
+            // IndexedDB
+            try {
+                state.db = await openDB();
+                await refreshReceipts();
+                updateReceiptCount();
+            } catch (e) {
+                console.warn('IndexedDB init error', e);
+            }
+
+            // Первый запуск: онбординг
+            const onboardingDone = localStorage.getItem(STORAGE_KEYS.ONBOARDING) === 'true';
+            if (!onboardingDone) {
+                startOnboarding();
+            } else if (localStorage.getItem(STORAGE_KEYS.TUTORIAL) !== 'true') {
+                setTimeout(() => openTutorial(), 600);
+            }
+
+            // Синхронизация localStorage-копии чеков (резерв)
+            window.addEventListener('beforeunload', () => {
+                try {
+                    const lsReceipts = state.receipts.map(r => ({
+                        id: r.id, serviceName: r.serviceName, total: r.total,
+                        createdAt: r.createdAt, platform: r.platform
+                    }));
+                    localStorage.setItem(STORAGE_KEYS.RECEIPTS_LS, JSON.stringify(lsReceipts));
+                } catch (e) { }
+            });
+
+            // Escape закрывает модалку
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeOverlay();
+            });
+
+            // Свайп вниз для закрытия модалки на мобильных
+            let touchStartY = 0;
+            const overlayEl = document.getElementById('overlay');
+            overlayEl.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.modal-card')) {
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, {passive: true});
+            overlayEl.addEventListener('touchend', (e) => {
+                if (e.target.closest('.modal-card')) {
+                    const dy = e.changedTouches[0].clientY - touchStartY;
+                    const bodyEl = document.getElementById('modalBody');
+                    if (bodyEl && bodyEl.scrollTop <= 0 && dy > 100) {
+                        closeOverlay();
+                    }
+                }
+            }, {passive: true});
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Глобальные ссылки для onclick
+        window.openConstructor = openConstructor;
+        window.openThemes = openThemes;
+        window.openPriceSettings = openPriceSettings;
+        window.openReceiptList = openReceiptList;
+        window.openTutorial = openTutorial;
+        window.closeOverlay = closeOverlay;
+        window.overlayClick = overlayClick;
+        window.selectTheme = selectTheme;
+        window.savePriceSettings = savePriceSettings;
+        window.exportDatabase = exportDatabase;
+        window.importDatabase = importDatabase;
+        window.changeCounter = changeCounter;
+        window.calculateReceipt = calculateReceipt;
+        window.saveCurrentReceipt = saveCurrentReceipt;
+        window.backToConstructor = backToConstructor;
+        window.downloadReceiptPNG = downloadReceiptPNG;
+        window.copyReceiptText = copyReceiptText;
+        window.filterReceiptList = filterReceiptList;
+        window.renameReceipt = renameReceipt;
+        window.deleteReceipt = deleteReceipt;
+        window.openReceiptDetail = openReceiptDetail;
+        window.editFromDetail = editFromDetail;
+        window.openImageZoom = openImageZoom;
+        window.removeTempImage = removeTempImage;
+        window.handleTutorialClose = handleTutorialClose;
+        window.state = state;
+    </script>
+</body>
+
+</html>
